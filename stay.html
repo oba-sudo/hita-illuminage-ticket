@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Hita Illuminage Ticket</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--navy:#132F4F;--green:#1E7A4A;--purple:#5B3FA0;--ink:#1a2430;--mute:#5b6773;--line:#d5dbe2;--bg:#f2f4f7}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans TC","Noto Sans KR","Yu Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column}
+  header{background:var(--navy);color:#fff;padding:16px 18px}
+  header .t{font-size:17px;font-weight:700}
+  header .s{font-size:12px;opacity:.8;margin-top:2px}
+  main{padding:18px;flex:1}
+  h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+  .card{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .card .f{font-weight:700;font-size:15px}
+  .card .n{font-size:12px;color:var(--mute);margin-top:2px}
+  .tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;color:#fff;white-space:nowrap}
+  .tag.ok{background:var(--green)}.tag.used{background:#8a94a0}
+  .hint{border:1px dashed #98a4b3;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:var(--mute);margin:12px 0}
+  .warn{background:#fdf1dd;color:#7a4300;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;margin:14px 0}
+  .count{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0 4px}
+  .count button{width:48px;height:48px;border-radius:24px;border:1px solid #98a4b3;background:#fff;font-size:26px;color:var(--navy)}
+  .count button:disabled{opacity:.35}
+  .count .v{font-size:56px;font-weight:900;color:var(--navy);min-width:64px;text-align:center}
+  .remain{text-align:center;font-size:13px;color:var(--mute)}
+  .go{display:block;width:100%;margin-top:18px;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:18px;font-size:19px;font-weight:700}
+  .go:disabled{background:#aab3bd}
+  .lang{display:flex;gap:8px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
+  .lang button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;font-size:12px;color:var(--mute)}
+  .lang button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
+  .modal.show{display:flex}
+  .box{background:#fff;border-radius:16px;padding:24px 20px;width:100%;max-width:340px;text-align:center}
+  .box .q{font-size:19px;font-weight:700;color:var(--navy)}
+  .box .d{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.6}
+  .box .r{display:flex;gap:10px;margin-top:20px}
+  .box .r button{flex:1;padding:14px;border-radius:10px;font-size:16px;font-weight:700;border:1px solid #98a4b3;background:#fff;color:var(--ink)}
+  .box .r button.y{background:var(--navy);color:#fff;border-color:var(--navy)}
+  /* 使用済み画面 */
+  #done{display:none;background:var(--green);color:#fff;min-height:100vh;text-align:center;padding:36px 20px;position:relative;overflow:hidden}
+  #done.show{display:block}
+  #done .st{font-size:20px;font-weight:700;letter-spacing:.08em}
+  #done .big{font-size:120px;font-weight:900;line-height:1;margin:26px 0 4px}
+  #done .un{font-size:24px;font-weight:700}
+  #done .time{margin:28px auto 0;max-width:300px;border-top:1px solid rgba(255,255,255,.5);padding-top:18px;font-size:16px;line-height:1.7}
+  #done .clock{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums}
+  #done .rem{margin-top:18px;font-size:15px}
+  #done .back{margin-top:30px;background:transparent;border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:10px;padding:12px 22px;font-size:14px}
+  .ring{position:absolute;left:50%;top:210px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;border:3px solid rgba(255,255,255,.45);animation:pulse 2.4s ease-out infinite;pointer-events:none}
+  .ring.b{animation-delay:1.2s}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:slide 2.2s linear infinite}
+  @keyframes slide{0%{background-position:-40% 0}100%{background-position:140% 0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="main">
+  <header><div class="t" data-i="title"></div><div class="s" data-i="sub"></div></header>
+  <main>
+    <h2 id="hCards"></h2>
+    <div id="list"></div>
+    <div class="hint" data-i="addHint"></div>
+    <h2 data-i="pick"></h2>
+    <div class="count"><button id="minus" aria-label="-">−</button><div class="v" id="num">1</div><button id="plus" aria-label="+">＋</button></div>
+    <div class="remain" id="remain"></div>
+    <div class="warn" data-i="warn"></div>
+    <button class="go" id="go" data-i="use"></button>
+    <div class="lang" id="lang"></div>
+  </main>
+</div>
+<div class="wrap" id="done" style="max-width:none">
+  <div class="ring"></div><div class="ring b"></div>
+  <div class="st" data-i="usedTitle"></div>
+  <div class="big" id="dn">0</div>
+  <div class="un" data-i="people"></div>
+  <div class="time"><div id="dt"></div><div class="clock" id="clock"></div></div>
+  <div class="rem" id="drem"></div>
+  <button class="back" id="back" data-i="back"></button>
+  <div class="bar"></div>
+</div>
+<div class="modal" id="modal"><div class="box"><div class="q" id="mq"></div><div class="d" data-i="irreversible"></div><div class="r"><button id="no" data-i="no"></button><button class="y" id="yes" data-i="yes"></button></div></div></div>
+<script>
+// ===== 設定 =====
+// Apps ScriptのウェブアプリURL（apps-script/stay-log.gs をデプロイして貼る）。空のままなら、この端末内だけで動く試用モード。
+const STAY_API = "";
+
+const I18N = {
+  ja:{title:"日田イルミナージュ 入場チケット",sub:"Hita Illuminage Ticket",cards:"お持ちのカード（%n枚）",addHint:"同行者のカードも、同じスマホで読み取れます。各自のカードのQRを順に読み取ってください。",pick:"入場する人数を選んでください",remain:"使えるのは残り %n人",warn:"会場の入口に着いてから押してください。押すと取り消せません。スクリーンショットでは入場できません。",use:"使用する",irreversible:"使用すると取り消せません",q:"%n人分を使用しますか？",yes:"はい",no:"いいえ",usedTitle:"使用済み",people:"人 入場",remainDone:"残り %n人",back:"戻る",ok:"未使用",used:"使用済み",none:"使えるカードがありません",card:"カード",busy:"通信中…",err:"通信できませんでした。電波の良い場所でもう一度お試しください。",partial:"一部のカードはすでに使用済みでした。"},
+  en:{title:"Hita Illuminage Admission Ticket",sub:"日田イルミナージュ",cards:"Your cards (%n)",addHint:"You can add your companions’ cards on this phone. Scan each person’s QR code one after another.",pick:"Select the number of people entering",remain:"%n left to use",warn:"Press the button only when you arrive at the venue entrance. It cannot be undone. A screenshot will not be accepted.",use:"Use ticket",irreversible:"This cannot be undone",q:"Use for %n person(s)?",yes:"Yes",no:"No",usedTitle:"USED",people:"admitted",remainDone:"%n left",back:"Back",ok:"Unused",used:"Used",none:"No cards available",card:"Card",busy:"Please wait…",err:"Connection failed. Please try again with a better signal.",partial:"Some cards were already used."},
+  zh:{title:"日田燈光祭 入場票券",sub:"Hita Illuminage Ticket",cards:"您的票卡（%n張）",addHint:"同行者的票卡也可在這支手機上讀取。請依序掃描每位的QR碼。",pick:"請選擇入場人數",remain:"剩餘可使用 %n人",warn:"請在抵達會場入口後再按下。按下後無法取消。截圖無法入場。",use:"使用票券",irreversible:"按下後無法取消",q:"確定使用 %n人份嗎？",yes:"是",no:"否",usedTitle:"已使用",people:"人 入場",remainDone:"剩餘 %n人",back:"返回",ok:"未使用",used:"已使用",none:"沒有可使用的票卡",card:"票卡",busy:"處理中…",err:"連線失敗。請在訊號良好的地方再試一次。",partial:"部分票卡已使用過。"},
+  ko:{title:"히타 일루미나쥬 입장 티켓",sub:"Hita Illuminage Ticket",cards:"보유 카드 (%n장)",addHint:"동행자의 카드도 이 휴대폰에서 읽을 수 있습니다. 각자의 QR 코드를 차례로 스캔하세요.",pick:"입장 인원을 선택하세요",remain:"남은 사용 가능 인원 %n명",warn:"행사장 입구에 도착한 후에 눌러 주세요. 누르면 취소할 수 없습니다. 스크린샷으로는 입장할 수 없습니다.",use:"티켓 사용",irreversible:"사용하면 취소할 수 없습니다",q:"%n명분을 사용하시겠습니까?",yes:"예",no:"아니요",usedTitle:"사용 완료",people:"명 입장",remainDone:"남은 인원 %n명",back:"돌아가기",ok:"미사용",used:"사용 완료",none:"사용 가능한 카드가 없습니다",card:"카드",busy:"처리 중…",err:"통신에 실패했습니다. 신호가 좋은 곳에서 다시 시도해 주세요.",partial:"일부 카드는 이미 사용되었습니다."}
+};
+const LANG_NAMES={ja:"日本語",en:"English",zh:"繁體中文",ko:"한국어"};
+const LOCALE={ja:"ja-JP",en:"en-GB",zh:"zh-Hant",ko:"ko-KR"};
+const HTML_LANG={ja:"ja",en:"en",zh:"zh-Hant",ko:"ko"};
+
+function detectLang(){
+  const saved=localStorage.getItem("stay-lang"); if(saved&&I18N[saved]) return saved;
+  const l=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();
+  if(l.startsWith("ja")) return "ja";
+  if(l.startsWith("zh")) return "zh";   // 香港・台湾とも繁體中文
+  if(l.startsWith("ko")) return "ko";
+  return "en";
+}
+let lang=detectLang();
+const t=(k,n)=>(I18N[lang][k]||"").replace("%n",n);
+
+// ===== カードの保存 =====
+function getDevice(){let d=localStorage.getItem("stay-device");if(!d){d="d-"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("stay-device",d);}return d;}
+const device=getDevice();
+function loadCards(){try{return JSON.parse(localStorage.getItem("stay-cards")||"[]");}catch(e){return[];}}
+function saveCards(c){localStorage.setItem("stay-cards",JSON.stringify(c));}
+let cards=loadCards();
+// URLのカードを追加（?c=P-0001&f=hotel-a ／ 複数指定も可）
+(function(){
+  const q=new URLSearchParams(location.search);
+  const ids=q.getAll("c"); const f=q.get("f")||"";
+  ids.forEach(raw=>{
+    const id=raw.trim().toUpperCase();
+    if(/^[PS]-\d{4,6}$/.test(id) && !cards.some(x=>x.c===id)) cards.push({c:id,f:f});
+  });
+  saveCards(cards);
+  if(ids.length && history.replaceState) history.replaceState(null,"",location.pathname);
+})();
+
+// ===== 使用状態（サーバー or 試用モード） =====
+let status={}; // id -> true(使用済み)
+function localUsed(){try{return JSON.parse(localStorage.getItem("stay-used")||"{}");}catch(e){return{};}}
+async function api(op,params){
+  if(!STAY_API){ // 試用モード
+    const u=localUsed();
+    if(op==="status"){const r={};params.ids.forEach(i=>r[i]=!!u[i]);return r;}
+    const r={};params.ids.forEach(i=>{if(u[i]){r[i]="already";}else{u[i]=new Date().toISOString();r[i]="ok";}});
+    localStorage.setItem("stay-used",JSON.stringify(u));return r;
+  }
+  const q=new URLSearchParams({op,ids:params.ids.join(","),f:params.f||"",lang:lang,d:device});
+  const res=await fetch(STAY_API+"?"+q.toString());
+  const j=await res.json();
+  if(j.error) throw new Error(j.error);
+  return j.result;
+}
+async function refresh(){
+  if(!cards.length){status={};render();return;}
+  try{const r=await api("status",{ids:cards.map(x=>x.c)});cards.forEach(x=>status[x.c]=(r[x.c]===true||r[x.c]==="used"));}catch(e){}
+  render();
+}
+
+// ===== 画面 =====
+let num=1;
+const $=id=>document.getElementById(id);
+function unusedCards(){return cards.filter(x=>!status[x.c]);}
+function render(){
+  document.documentElement.lang=HTML_LANG[lang];
+  document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i,"");});
+  document.title=I18N[lang].title;
+  $("hCards").textContent=t("cards",cards.length);
+  const un=unusedCards().length;
+  if(num>un) num=Math.max(un,1);
+  $("list").innerHTML=cards.length?cards.map(x=>`<div class="card"><div><div class="f">${x.f?escapeHtml(x.f):t("card","")}</div><div class="n">${escapeHtml(x.c)}</div></div><span class="tag ${status[x.c]?"used":"ok"}">${t(status[x.c]?"used":"ok","")}</span></div>`).join(""):`<div class="warn">${t("none","")}</div>`;
+  $("num").textContent=un?num:0;
+  $("remain").textContent=t("remain",un);
+  $("minus").disabled=num<=1||!un; $("plus").disabled=num>=un;
+  $("go").disabled=!un;
+  $("lang").innerHTML=Object.keys(LANG_NAMES).map(k=>`<button class="${k===lang?"on":""}" data-l="${k}">${LANG_NAMES[k]}</button>`).join("");
+  $("lang").querySelectorAll("button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem("stay-lang",lang);render();});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("minus").onclick=()=>{if(num>1){num--;render();}};
+$("plus").onclick=()=>{if(num<unusedCards().length){num++;render();}};
+$("go").onclick=()=>{$("mq").textContent=t("q",num);$("modal").classList.add("show");};
+$("no").onclick=()=>$("modal").classList.remove("show");
+let clockTimer=null;
+$("yes").onclick=async()=>{
+  $("modal").classList.remove("show");
+  const targets=unusedCards().slice(0,num);
+  $("go").disabled=true;$("go").textContent=t("busy","");
+  try{
+    const r=await api("use",{ids:targets.map(x=>x.c),f:(targets[0]&&targets[0].f)||""});
+    const ok=targets.filter(x=>r[x.c]==="ok");
+    targets.forEach(x=>status[x.c]=true);
+    showDone(ok.length);
+    if(ok.length<targets.length) alert(t("partial",""));
+  }catch(e){alert(t("err",""));}
+  render();
+};
+function fmt(d){return d.toLocaleDateString(LOCALE[lang],{year:"numeric",month:"2-digit",day:"2-digit"});}
+function showDone(n){
+  const now=new Date();
+  $("dn").textContent=n;
+  $("dt").textContent=fmt(now)+" "+now.toLocaleTimeString(LOCALE[lang],{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+  $("drem").textContent=t("remainDone",unusedCards().length);
+  const tick=()=>{$("clock").textContent=new Date().toLocaleTimeString(LOCALE[lang],{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});};
+  tick();clearInterval(clockTimer);clockTimer=setInterval(tick,1000);
+  $("main").style.display="none";$("done").classList.add("show");
+  document.querySelectorAll("#done [data-i]").forEach(el=>el.textContent=t(el.dataset.i,""));
+  window.scrollTo(0,0);
+}
+$("back").onclick=()=>{clearInterval(clockTimer);$("done").classList.remove("show");$("main").style.display="";render();};
+render();refresh();
+</script>
+</body>
+</html>
